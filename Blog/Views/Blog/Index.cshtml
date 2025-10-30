@@ -1,0 +1,56 @@
+@model IEnumerable<Blog.Models.BlogPost>
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="hero">
+    <div class="container d-flex justify-content-between align-items-center">
+        <div>
+            <h1>Welcome back</h1>
+            <p class="lead">Your latest posts and quick actions.</p>
+        </div>
+        <div>
+            <a asp-action="Create" class="btn btn-light btn-lg">Create New Post</a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        @if (!Model.Any())
+        {
+            <div class="card card-blog mb-3">
+                <div class="card-body text-center">
+                    <h5 class="mb-2">No posts yet</h5>
+                    <p class="text-muted">Start by creating your first blog post.</p>
+                    <a asp-action="Create" class="btn btn-primary">Create Post</a>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="row g-3">
+                @foreach (var post in Model)
+                {
+                    <div class="col-md-6">
+                        <div class="card card-blog h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <div class="post-title">@post.Title</div>
+                                        <div class="post-meta">@post.CreatedAt.ToLocalTime().ToString("g")</div>
+                                    </div>
+                                    <div class="text-end">
+                                        <a asp-action="Details" asp-route-id="@post.Id" class="btn btn-sm btn-outline-primary">View</a>
+                                    </div>
+                                </div>
+                                <p class="mt-3 text-truncate">@Html.Raw(post.Content)</p>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

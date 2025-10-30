@@ -1,0 +1,174 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>@ViewData["Title"] - Blog</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a class="logo" asp-area="" asp-controller="Blog" asp-action="Index">Blog</a>
+            </div>
+            <nav class="sidebar-nav">
+                <a class="nav-link active" asp-area="" asp-controller="Blog" asp-action="Index">
+                    <i class="fas fa-home"></i> Home
+                </a>
+                <a class="nav-link" href="#">
+                    <i class="fas fa-hashtag"></i> Explore
+                </a>
+                <a class="nav-link" href="#">
+                    <i class="fas fa-bell"></i> Notifications
+                </a>
+                <a class="nav-link" href="#">
+                    <i class="fas fa-envelope"></i> Messages
+                </a>
+                <a class="nav-link" href="#">
+                    <i class="fas fa-bookmark"></i> Bookmarks
+                </a>
+                <a class="nav-link" href="#">
+                    <i class="fas fa-list"></i> Lists
+                </a>
+                <a class="nav-link" asp-controller="Account" asp-action="Profile">
+                    <i class="fas fa-user"></i> Profile
+                </a>
+                <a class="nav-link" href="#">
+                    <i class="fas fa-ellipsis-h"></i> More
+                </a>
+            </nav>
+            
+            @if (User?.Identity?.IsAuthenticated == true)
+            {
+                <div class="user-profile">
+                    <img src="https://ui-avatars.com/api/?name=@User.Identity?.Name" alt="Profile" class="profile-pic">
+                    <div class="user-info">
+                        <span class="username">@User.Identity?.Name</span>
+                        <span class="user-handle">@@@User.Identity?.Name</span>
+                    </div>
+                    <button class="theme-toggle" id="themeToggle">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                </div>
+            }
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search Blog">
+                </div>
+                <div class="user-actions">
+                    @if (User?.Identity?.IsAuthenticated == true)
+                    {
+                        <button class="btn btn-primary">Create Post</button>
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="logout-form">
+                            <button type="submit" class="btn btn-text">Logout</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a class="btn btn-text" asp-controller="Account" asp-action="Login">Login</a>
+                        <a class="btn btn-primary" asp-controller="Account" asp-action="Register">Sign up</a>
+                    }
+                </div>
+            </header>
+
+            <div class="content-container">
+                @RenderBody()
+            </div>
+        </main>
+
+        <!-- Right Sidebar -->
+        <aside class="right-sidebar">
+            <div class="trending-section">
+                <h3>What's happening</h3>
+                <div class="trending-item">
+                    <span class="category">Technology · Trending</span>
+                    <h4>#dotnet</h4>
+                    <span class="tweet-count">5,218 posts</span>
+                </div>
+                <div class="trending-item">
+                    <span class="category">Programming · Trending</span>
+                    <h4>#webdev</h4>
+                    <span class="tweet-count">12.5K posts</span>
+                </div>
+                <a href="#" class="show-more">Show more</a>
+            </div>
+
+            <div class="who-to-follow">
+                <h3>Who to follow</h3>
+                <div class="user-suggestion">
+                    <img src="https://randomuser.me/api/portraits/men/1.jpg" alt="User">
+                    <div class="user-details">
+                        <span class="name">John Doe</span>
+                        <span class="handle"></span>
+                    </div>
+                    <button class="btn-follow">Follow</button>
+                </div>
+                <div class="user-suggestion">
+                    <img src="https://randomuser.me/api/portraits/women/1.jpg" alt="User">
+                    <div class="user-details">
+                        <span class="name">Jane Smith</span>
+                        <span class="handle"></span>
+                    </div>
+                    <button class="btn-follow">Follow</button>
+                </div>
+                <a href="#" class="show-more">Show more</a>
+            </div>
+        </aside>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-links">
+                <a href="#">Terms of Service</a>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Cookie Policy</a>
+                <a href="#">Accessibility</a>
+                <a href="#"> 2025 Blog</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const html = document.documentElement;
+        
+        // Check for saved theme preference or use system preference
+        const savedTheme = localStorage.getItem('theme') || 
+                          (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        
+        // Apply the saved theme
+        html.setAttribute('data-theme', savedTheme);
+        
+        // Toggle theme on button click
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            
+            // Update icon
+            const icon = themeToggle.querySelector('i');
+            icon.className = newTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        });
+        
+        // Initialize icon based on current theme
+        const icon = themeToggle.querySelector('i');
+        if (savedTheme === 'dark') {
+            icon.className = 'fas fa-sun';
+        }
+    </script>
+    
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
